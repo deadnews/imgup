@@ -20,6 +20,7 @@ update: up up-ci
 up:
 	cargo update --recursive --verbose
 	cargo upgrade --incompatible
+	cargo deny -L error check advisories
 up-ci:
 	prek update
 	pinact run --update
