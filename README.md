@@ -13,12 +13,22 @@
 
 ## Installation
 
-```sh
-# PyPI
-uv tool install images-upload-cli
+PyPI
 
-# AUR
+```sh
+uv tool install images-upload-cli
+```
+
+AUR
+
+```sh
 yay -S imgup-bin
+```
+
+Cargo
+
+```sh
+cargo binstall imgup
 ```
 
 ## Hostings
