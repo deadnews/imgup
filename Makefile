@@ -12,7 +12,7 @@ lint-ci:
 	cargo fmt --all --check
 	CARGO_BUILD_WARNINGS=deny cargo clippy --all-targets
 test:
-	cargo llvm-cov nextest
+	cargo llvm-cov nextest --no-fail-fast
 test-ci: test
 	cargo llvm-cov report --lcov --output-path lcov.info
 

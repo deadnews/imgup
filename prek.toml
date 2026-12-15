@@ -17,21 +17,21 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/rbubley/mirrors-prettier"
-rev = "c035d5c3fc2ce295b961030061d09de67d9203dc" # frozen: v3.10.1
+rev = "95bfc3e4fe1aaeb838617a6f0c949684b2b84e91" # frozen: v3.10.3
 hooks = [
   { id = "prettier" },
 ]
 
 [[repos]]
 repo = "https://github.com/crate-ci/typos"
-rev = "276087d9a4f06398b3e04825487805e2d7375888" # frozen: v1.52.2
+rev = "530a344fe896d73d3051f14d9985d10463c95fba" # frozen: v1.53.0
 hooks = [
   { id = "typos" },
 ]
 
 [[repos]]
 repo = "https://github.com/python-jsonschema/check-jsonschema"
-rev = "a76b92851fc9eede9f9bc4073eb55202f34eb0df" # frozen: 0.39.0
+rev = "5cd68003238a7d47422b94d96a5fa492667cc92c" # frozen: 0.40.0
 hooks = [
   { id = "check-github-workflows" },
   { id = "check-renovate" },
@@ -56,11 +56,4 @@ repo = "https://github.com/compwa/taplo-pre-commit"
 rev = "ade0f95ddcf661c697d4670d2cfcbe95d0048a0a" # frozen: v0.9.3
 hooks = [
   { id = "taplo-format" },
-]
-
-[[repos]]
-repo = "https://github.com/aleksac/hadolint-py"
-rev = "6e7504451511eaeb62a3e7f14d63b0296cbf86eb" # frozen: v2.15.1
-hooks = [
-  { id = "hadolint" },
 ]
