@@ -84,7 +84,7 @@ Options:
   -n, --notify                     Send desktop notification on completion
       --no-clipboard               Disable copying the result to the clipboard
       --env-file <ENV_FILE>        Path to .env file. Overrides default config path
-  -j, --jobs <JOBS>                Max concurrent uploads [default: 4]
+  -j, --jobs <JOBS>                Max images to upload at once [default: 4]
   -v, --verbose...                 Increase verbosity (-v for info, -vv for debug)
   -h, --help                       Print help
   -V, --version                    Print version

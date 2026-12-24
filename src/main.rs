@@ -10,6 +10,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow};
 use clap::Parser;
+use futures::future::OptionFuture;
 use futures::stream::{self, StreamExt};
 use reqwest::Client;
 use tracing::level_filters::LevelFilter;
@@ -68,24 +69,19 @@ async fn upload_single(
         .inspect_err(|e| error!("thumbnail failed for {}: {e:#}", path.display()))
         .ok()?;
 
-    let img_url = upload::upload(client, hosting, data)
-        .await
+    let (img_url, thumb_url) = tokio::join!(
+        upload::upload(client, hosting, data),
+        OptionFuture::from(thumb_data.map(|td| upload::upload(client, hosting, td))),
+    );
+    let img_url = img_url
         .inspect_err(|e| error!("upload failed for {}: {e:#}", path.display()))
         .ok()?;
     info!("uploaded \"{}\" -> {img_url}", path.display());
 
-    let thumb_url = if let Some(td) = thumb_data {
-        Some(
-            upload::upload(client, hosting, td)
-                .await
-                .inspect_err(|e| {
-                    error!("thumbnail upload failed for {}: {e:#}", path.display());
-                })
-                .ok()?,
-        )
-    } else {
-        None
-    };
+    let thumb_url = thumb_url
+        .transpose()
+        .inspect_err(|e| error!("thumbnail upload failed for {}: {e:#}", path.display()))
+        .ok()?;
 
     Some(Link {
         image: img_url,

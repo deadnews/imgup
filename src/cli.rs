@@ -39,7 +39,7 @@ pub struct Args {
     #[arg(long)]
     pub env_file: Option<PathBuf>,
 
-    /// Max concurrent uploads.
+    /// Max images to upload at once.
     #[arg(short, long, default_value_t = const { NonZeroUsize::new(4).expect("nonzero") })]
     pub jobs: NonZeroUsize,
 
