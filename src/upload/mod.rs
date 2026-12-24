@@ -49,17 +49,14 @@ fn error_body(body: &str) -> String {
 }
 
 /// Parse a JSON response, checking status first.
-pub(crate) async fn parse_json<T: DeserializeOwned>(
-    resp: Response,
-    provider: &str,
-) -> Result<T> {
+async fn parse_json<T: DeserializeOwned>(resp: Response, provider: &str) -> Result<T> {
     let body = response_text(resp, provider).await?;
     serde_json::from_str(&body)
         .with_context(|| format!("parse {provider} response: {}", error_body(&body)))
 }
 
 /// Read response text, checking status first.
-pub(crate) async fn response_text(resp: Response, provider: &str) -> Result<String> {
+async fn response_text(resp: Response, provider: &str) -> Result<String> {
     let status = resp.status();
     let body = resp
         .text()

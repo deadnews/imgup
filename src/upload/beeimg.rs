@@ -22,9 +22,9 @@ struct Files {
 ///
 /// No authentication required.
 pub async fn upload(client: &Client, data: Vec<u8>, url: &str) -> Result<String> {
-    let ext = detect_format(&data)?;
-    let name = format!("img.{}", ext.extensions_str()[0]);
-    let content_type = ext.to_mime_type();
+    let format = detect_format(&data)?;
+    let name = format!("img.{}", format.extensions_str()[0]);
+    let content_type = format.to_mime_type();
 
     let form = Form::new().part(
         "file",

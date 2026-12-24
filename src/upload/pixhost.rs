@@ -41,13 +41,12 @@ async fn extract_direct_link(client: &Client, show_url: &str) -> Result<String> 
         .await
         .context("read pixhost show page")?;
 
-    // Extract path after /show/ to match against direct image URLs
+    // The direct URL has the same path under /images/ as the show page under /show/
     let show_path = show_url
         .split_once("/show/")
         .map(|(_, path)| path)
         .context("unexpected show_url format")?;
 
-    // Look for the direct image URL in the page
     let pattern = format!("/images/{show_path}");
     for segment in page.split('"') {
         if segment.contains(&pattern) && segment.starts_with("https://") {
@@ -112,7 +111,6 @@ mod tests {
             .await;
 
         let client = Client::new();
-        // Mock doesn't serve the show page, so falls back to show_url
         let url = upload(&client, vec![1, 2, 3], &mock_server.uri())
             .await
             .unwrap();

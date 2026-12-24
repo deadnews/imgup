@@ -19,9 +19,8 @@ use crate::cli::Args;
 use crate::format::{Format, Link};
 use crate::upload::Hosting;
 
-pub(crate) const USER_AGENT: &str =
-    concat!(env!("CARGO_PKG_NAME"), "/", env!("CARGO_PKG_VERSION"));
-pub(crate) const TIMEOUT: Duration = Duration::from_mins(2);
+const USER_AGENT: &str = concat!(env!("CARGO_PKG_NAME"), "/", env!("CARGO_PKG_VERSION"));
+const TIMEOUT: Duration = Duration::from_mins(2);
 
 #[tokio::main]
 async fn main() -> ExitCode {
@@ -37,7 +36,6 @@ async fn main() -> ExitCode {
     }
 }
 
-/// Load env vars.
 fn load_env(args: &Args) -> Result<()> {
     if let Some(path) = &args.env_file {
         return dotenvy::from_path(path)
@@ -115,7 +113,7 @@ async fn run(args: &Args) -> Result<ExitCode> {
     let has_errors = links.len() < total;
 
     if !links.is_empty() {
-        // Thumbnail mode defaults to bbcode
+        // Plain links can't carry a thumbnail
         let fmt = if args.thumbnail && args.format == Format::Plain {
             Format::Bbcode
         } else {

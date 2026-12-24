@@ -21,7 +21,7 @@ struct Data {
 
 /// Upload image bytes to gofile.io.
 ///
-/// No API key required.
+/// No authentication required.
 pub async fn upload(client: &Client, data: Vec<u8>, url: &str) -> Result<String> {
     let ext = detect_format(&data)?.extensions_str()[0];
 

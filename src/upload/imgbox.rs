@@ -30,7 +30,7 @@ struct UploadResponse {
 
 /// Upload image bytes to imgbox.com.
 ///
-/// No API key required. Uses a CSRF token + session cookie flow.
+/// No authentication required. Uses a CSRF token + session cookie flow.
 /// A local cookie-aware client maintains the session across the three steps.
 pub async fn upload(data: Vec<u8>, url: &str) -> Result<String> {
     let filename = format!("img.{}", detect_format(&data)?.extensions_str()[0]);
