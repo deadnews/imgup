@@ -52,6 +52,8 @@
 ### Dependencies
 
 - update deps - ([2b20757](https://github.com/deadnews/imgup/commit/2b20757ae6a24de96971509b9a6d6fe3abe8ee8a))
+- update deps - ([a13e2de](https://github.com/deadnews/imgup/commit/a13e2deaebb5f9664e64797fb3a4842e94399b8a))
+- update deps - ([fe6bc0b](https://github.com/deadnews/imgup/commit/fe6bc0bc2e5d2b972994f1b134c79340e2b2df38))
 
 ## [4.1.0](https://github.com/deadnews/imgup/compare/v4.0.3...v4.1.0) - 2026-07-13
 
@@ -120,10 +122,12 @@
 
 ### Dependencies
 
-- update dependency click to v8.1.8 ([#271](https://github.com/deadnews/imgup/issues/271)) - ([3ad94e0](https://github.com/deadnews/imgup/commit/3ad94e0bd586a352bc433d772afd81048b3a9b7c))
 - update dependency pillow to v11.3.0 [security] ([#300](https://github.com/deadnews/imgup/issues/300)) - ([6426760](https://github.com/deadnews/imgup/commit/64267602db9282dbae0a5d3cbf89bd9f9a0ee694))
-- update dependency python-dotenv to v1.1.0 ([#286](https://github.com/deadnews/imgup/issues/286)) - ([7fd62b6](https://github.com/deadnews/imgup/commit/7fd62b6a14c212c37b3db39f624a63e7698c6ab1))
+- update dependency pillow to v11.2.1 ([#291](https://github.com/deadnews/imgup/issues/291)) - ([8950ea0](https://github.com/deadnews/imgup/commit/8950ea03cb0087170c4b008cdd56a62cc7104bbd))
 - update dependency rich to v14 ([#287](https://github.com/deadnews/imgup/issues/287)) - ([bcafd39](https://github.com/deadnews/imgup/commit/bcafd390dc5337d407c2d4688a16ff4ff1e490d2))
+- update dependency python-dotenv to v1.1.0 ([#286](https://github.com/deadnews/imgup/issues/286)) - ([7fd62b6](https://github.com/deadnews/imgup/commit/7fd62b6a14c212c37b3db39f624a63e7698c6ab1))
+- update dependency pillow to v11.1.0 ([#272](https://github.com/deadnews/imgup/issues/272)) - ([1ea6930](https://github.com/deadnews/imgup/commit/1ea69300395dfde1b3469e2cbd0ce366193f7e20))
+- update dependency click to v8.1.8 ([#271](https://github.com/deadnews/imgup/issues/271)) - ([3ad94e0](https://github.com/deadnews/imgup/commit/3ad94e0bd586a352bc433d772afd81048b3a9b7c))
 
 ## [3.0.5](https://github.com/deadnews/imgup/compare/v3.0.4...v3.0.5) - 2024-12-15
 
@@ -137,8 +141,9 @@
 
 - update httpx and pytest-httpx ([#269](https://github.com/deadnews/imgup/issues/269)) - ([83324f7](https://github.com/deadnews/imgup/commit/83324f7620ff7581a3f50453b4aef4ea723cb07a))
 - update dependency loguru to v0.7.3 ([#264](https://github.com/deadnews/imgup/issues/264)) - ([8713c43](https://github.com/deadnews/imgup/commit/8713c430c4ef27ebadc412214a177416164c7050))
-- update dependency pillow to v11 ([#252](https://github.com/deadnews/imgup/issues/252)) - ([2c7aeb0](https://github.com/deadnews/imgup/commit/2c7aeb0b7c6a913c8f8efe87ad1e0070f27d30cb))
 - update dependency rich to v13.9.4 ([#256](https://github.com/deadnews/imgup/issues/256)) - ([c014852](https://github.com/deadnews/imgup/commit/c014852bf9e01bfe2b26250f8b9885077d7e7451))
+- update dependency rich to v13.9.3 ([#254](https://github.com/deadnews/imgup/issues/254)) - ([8cba2ed](https://github.com/deadnews/imgup/commit/8cba2edd268605f155499e38506f53a46385b863))
+- update dependency pillow to v11 ([#252](https://github.com/deadnews/imgup/issues/252)) - ([2c7aeb0](https://github.com/deadnews/imgup/commit/2c7aeb0b7c6a913c8f8efe87ad1e0070f27d30cb))
 
 ## [3.0.4](https://github.com/deadnews/imgup/compare/v3.0.3...v3.0.4) - 2024-10-11
 
@@ -164,10 +169,12 @@
 
 ### Dependencies
 
+- update dependency rich to v13.9.2 ([#240](https://github.com/deadnews/imgup/issues/240)) - ([cdd8537](https://github.com/deadnews/imgup/commit/cdd853738a62abf87c72bccaceb0b9af883cfea2))
+- update dependency rich to v13.8.1 ([#233](https://github.com/deadnews/imgup/issues/233)) - ([81edda6](https://github.com/deadnews/imgup/commit/81edda6d271f6fbb8e4b1e1b963c4d7a688e170c))
+- update dependency rich to v13.8.0 ([#232](https://github.com/deadnews/imgup/issues/232)) - ([97568df](https://github.com/deadnews/imgup/commit/97568dfa6f075ec49ad492d5a93dc66f1a7904de))
 - update dependency httpx to v0.27.2 ([#231](https://github.com/deadnews/imgup/issues/231)) - ([1e75d47](https://github.com/deadnews/imgup/commit/1e75d47af71aaa77b3ce0375bc857f3933d9d9cd))
 - update dependency pillow to v10.4.0 ([#218](https://github.com/deadnews/imgup/issues/218)) - ([48a45f4](https://github.com/deadnews/imgup/commit/48a45f4a2eaacf9b7cbfa7ec59dff9001af8ad05))
 - update dependency pyperclip to v1.9.0 ([#211](https://github.com/deadnews/imgup/issues/211)) - ([d39dc81](https://github.com/deadnews/imgup/commit/d39dc810cfbdc5babba38487b69a675a2ddd905f))
-- update dependency rich to v13.9.2 ([#240](https://github.com/deadnews/imgup/issues/240)) - ([cdd8537](https://github.com/deadnews/imgup/commit/cdd853738a62abf87c72bccaceb0b9af883cfea2))
 
 ## [3.0.3](https://github.com/deadnews/imgup/compare/v3.0.2...v3.0.3) - 2024-04-08
 
@@ -237,11 +244,16 @@
 
 ### Dependencies
 
-- update dependency click to v8.1.7 ([#127](https://github.com/deadnews/imgup/issues/127)) - ([a5da102](https://github.com/deadnews/imgup/commit/a5da1029c3087685464448bed15605ee6fd9d5d0))
-- update dependencies ([#158](https://github.com/deadnews/imgup/issues/158)) - ([ac8078d](https://github.com/deadnews/imgup/commit/ac8078d41bfb28e33934e3d81666dbd8bb33078b))
-- update dependency httpx to v0.25.2 ([#148](https://github.com/deadnews/imgup/issues/148)) - ([df8ef71](https://github.com/deadnews/imgup/commit/df8ef7137f62f65f136d8d54219a45d4d5465749))
-- update dependency pillow to v10.2.0 ([#157](https://github.com/deadnews/imgup/issues/157)) - ([8073735](https://github.com/deadnews/imgup/commit/8073735d0515ff31ca50ec50928337c3efc4f4fe))
 - update dependency python-dotenv to v1.0.1 ([#161](https://github.com/deadnews/imgup/issues/161)) - ([f7f57f3](https://github.com/deadnews/imgup/commit/f7f57f3006d81aa1fb42a365fcd97318a80d732b))
+- update dependencies ([#158](https://github.com/deadnews/imgup/issues/158)) - ([ac8078d](https://github.com/deadnews/imgup/commit/ac8078d41bfb28e33934e3d81666dbd8bb33078b))
+- update dependency pillow to v10.2.0 ([#157](https://github.com/deadnews/imgup/issues/157)) - ([8073735](https://github.com/deadnews/imgup/commit/8073735d0515ff31ca50ec50928337c3efc4f4fe))
+- update dependency httpx to v0.25.2 ([#148](https://github.com/deadnews/imgup/issues/148)) - ([df8ef71](https://github.com/deadnews/imgup/commit/df8ef7137f62f65f136d8d54219a45d4d5465749))
+- update dependency httpx to v0.25.1 ([#144](https://github.com/deadnews/imgup/issues/144)) - ([12639f7](https://github.com/deadnews/imgup/commit/12639f7d75270a1d69c8f02f8105583775231c5a))
+- update dependency pillow to v10.1.0 ([#143](https://github.com/deadnews/imgup/issues/143)) - ([48ca32f](https://github.com/deadnews/imgup/commit/48ca32fc39738d56d4746a5dc69e03f44a117a77))
+- update dependency pillow to v10.0.1 ([#133](https://github.com/deadnews/imgup/issues/133)) - ([a0123a4](https://github.com/deadnews/imgup/commit/a0123a49c055539c9d6190d417671da02d7bfb75))
+- update dependency click to v8.1.7 ([#127](https://github.com/deadnews/imgup/issues/127)) - ([a5da102](https://github.com/deadnews/imgup/commit/a5da1029c3087685464448bed15605ee6fd9d5d0))
+- update dependency click to v8.1.6 ([#123](https://github.com/deadnews/imgup/issues/123)) - ([2a28aea](https://github.com/deadnews/imgup/commit/2a28aea40fd6d4e33ad1b773cf5d60c3433940f2))
+- update dependency click to v8.1.5 ([#119](https://github.com/deadnews/imgup/issues/119)) - ([ebbb719](https://github.com/deadnews/imgup/commit/ebbb719e61b92dd3d79ecd0af4c71efe743ea922))
 
 ## [2.0.1](https://github.com/deadnews/imgup/compare/v2.0.0...v2.0.1) - 2023-07-11
 
@@ -309,5 +321,3 @@
 ### Dependencies
 
 - update dependency requests to v2.30.0 - ([6d3932b](https://github.com/deadnews/imgup/commit/6d3932b28a81d9ee0db85cc1ad8e54c05376a658))
-
-<!-- generated by git-cliff -->
