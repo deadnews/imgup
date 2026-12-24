@@ -6,8 +6,8 @@ check: pc lint test
 pc:
 	prek run -a
 lint:
-	cargo fmt --all
 	CARGO_BUILD_WARNINGS=deny cargo clippy --all-targets --allow-dirty --fix
+	cargo fmt --all
 lint-ci:
 	cargo fmt --all --check
 	CARGO_BUILD_WARNINGS=deny cargo clippy --all-targets
