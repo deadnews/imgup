@@ -1,7 +1,10 @@
+use std::io::Cursor;
+
 use anyhow::{Context, Result};
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::{self, FilterType};
-use image::{DynamicImage, ImageFormat, Rgba, RgbaImage};
+use image::metadata::Orientation;
+use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader, Rgba, RgbaImage};
 use swash::FontRef;
 use swash::scale::{Render, ScaleContext, Source};
 
@@ -21,7 +24,12 @@ pub fn detect_format(data: &[u8]) -> Result<ImageFormat> {
 /// Generate a JPEG thumbnail with a text caption showing dimensions, format, and file size.
 pub fn make_thumbnail(data: &[u8]) -> Result<Vec<u8>> {
     let format = detect_format(data)?;
-    let img = image::load_from_memory_with_format(data, format).context("decode image")?;
+    let mut decoder = ImageReader::with_format(Cursor::new(data), format)
+        .into_decoder()
+        .context("decode image")?;
+    let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+    let mut img = DynamicImage::from_decoder(decoder).context("decode image")?;
+    img.apply_orientation(orientation);
     let (orig_w, orig_h) = (img.width(), img.height());
 
     let resized = img.resize(THUMBNAIL_SIZE, THUMBNAIL_SIZE, FilterType::Lanczos3);
@@ -99,7 +107,7 @@ pub fn create_test_png() -> Vec<u8> {
 
 #[cfg(test)]
 mod tests {
-    use std::io::Cursor;
+    use image::ImageEncoder;
 
     use super::*;
 
@@ -133,6 +141,21 @@ mod tests {
         let thumb = make_thumbnail(&buf.into_inner()).unwrap();
         let pixel = image::load_from_memory(&thumb).unwrap().to_rgb8()[(50, 50)];
         assert!(pixel.0.iter().all(|&c| c > 250), "{pixel:?}");
+    }
+
+    #[test]
+    fn test_make_thumbnail_applies_exif_orientation() {
+        let rotate_90 = b"MM\0*\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06\0\0";
+        let mut jpeg = Vec::new();
+        let mut encoder = JpegEncoder::new(&mut jpeg);
+        encoder.set_exif_metadata(rotate_90.to_vec()).unwrap();
+        DynamicImage::new_luma8(200, 100)
+            .write_with_encoder(encoder)
+            .unwrap();
+
+        let thumb = make_thumbnail(&jpeg).unwrap();
+        let thumb = image::load_from_memory(&thumb).unwrap();
+        assert_eq!((thumb.width(), thumb.height()), (150, 300 + CAPTION_HEIGHT));
     }
 
     #[test]
