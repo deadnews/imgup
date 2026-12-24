@@ -57,15 +57,15 @@ async fn upload_single(
     client: &Client,
     hosting: Hosting,
     path: &Path,
-    font: Option<&image::Font>,
+    thumbnail: bool,
 ) -> Option<Link> {
     let data = tokio::fs::read(path)
         .await
         .inspect_err(|e| error!("failed to read {}: {e}", path.display()))
         .ok()?;
 
-    let thumb_data = font
-        .map(|f| image::make_thumbnail(&data, f))
+    let thumb_data = thumbnail
+        .then(|| image::make_thumbnail(&data))
         .transpose()
         .inspect_err(|e| error!("thumbnail failed for {}: {e:#}", path.display()))
         .ok()?;
@@ -104,10 +104,8 @@ async fn run(args: &Args) -> Result<ExitCode> {
         .build()
         .context("build HTTP client")?;
 
-    let font = args.thumbnail.then(image::get_font);
-
     let results: Vec<Option<Link>> = stream::iter(&args.images)
-        .map(|path| upload_single(&client, args.hosting, path, font.as_ref()))
+        .map(|path| upload_single(&client, args.hosting, path, args.thumbnail))
         .buffered(args.jobs.get())
         .collect()
         .await;

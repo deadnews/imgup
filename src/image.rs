@@ -1,10 +1,11 @@
 use std::io::Cursor;
 
 use anyhow::{Context, Result};
-use fontdue::Font as FdFont;
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::FilterType;
 use image::{DynamicImage, ImageFormat, Rgb, RgbImage, Rgba, RgbaImage};
+use swash::FontRef;
+use swash::scale::{Render, ScaleContext, Source};
 
 use crate::util::human_size;
 
@@ -14,24 +15,13 @@ const FONT_SIZE: f32 = 14.0;
 const JPEG_QUALITY: u8 = 95;
 const FONT_DATA: &[u8] = include_bytes!("fonts/DejaVuSerif.ttf");
 
-/// Loaded font for thumbnail captions.
-pub struct Font(FdFont);
-
 /// Detect image format from raw bytes.
 pub fn detect_format(data: &[u8]) -> Result<ImageFormat> {
     image::guess_format(data).context("detect image format")
 }
 
-/// Load the embedded font.
-pub fn get_font() -> Font {
-    Font(
-        FdFont::from_bytes(FONT_DATA, fontdue::FontSettings::default())
-            .expect("embedded font is valid"),
-    )
-}
-
 /// Generate a JPEG thumbnail with a text caption showing dimensions, format, and file size.
-pub fn make_thumbnail(data: &[u8], font: &Font) -> Result<Vec<u8>> {
+pub fn make_thumbnail(data: &[u8]) -> Result<Vec<u8>> {
     let format = detect_format(data)?;
     let img = image::load_from_memory_with_format(data, format).context("decode image")?;
     let (orig_w, orig_h) = (img.width(), img.height());
@@ -48,7 +38,7 @@ pub fn make_thumbnail(data: &[u8], font: &Font) -> Result<Vec<u8>> {
         format_name(format),
         human_size(data.len())
     );
-    draw_text(&mut canvas, &font.0, w / 5, h, &caption);
+    draw_text(&mut canvas, w / 5, h, &caption);
 
     let mut buf = Cursor::new(Vec::with_capacity(32 * 1024));
     let encoder = JpegEncoder::new_with_quality(&mut buf, JPEG_QUALITY);
@@ -78,21 +68,29 @@ fn format_name(fmt: ImageFormat) -> &'static str {
     clippy::cast_precision_loss,
     reason = "glyph coordinates and pixel blending operate within safe bounds after bounds check"
 )]
-fn draw_text(canvas: &mut RgbImage, font: &FdFont, x: u32, y: u32, text: &str) {
-    let ascent = font
-        .horizontal_line_metrics(FONT_SIZE)
-        .map_or(FONT_SIZE, |m| m.ascent);
-    let baseline_y = y as f32 + ascent;
+fn draw_text(canvas: &mut RgbImage, x: u32, y: u32, text: &str) {
+    let font = FontRef::from_index(FONT_DATA, 0).expect("embedded font is valid");
+    let glyph_metrics = font.glyph_metrics(&[]).scale(FONT_SIZE);
+    let ascent = font.metrics(&[]).scale(FONT_SIZE).ascent;
+    let baseline_y = (y as f32 + ascent).round() as i32;
     let mut pen_x = x as f32;
 
-    for ch in text.chars() {
-        let (m, bitmap) = font.rasterize(ch, FONT_SIZE);
-        let gx = pen_x as i32 + m.xmin;
-        let gy = baseline_y as i32 - m.height as i32 - m.ymin;
+    let mut context = ScaleContext::new();
+    let mut scaler = context.builder(font).size(FONT_SIZE).hint(true).build();
+    let render = Render::new(&[Source::Outline]);
 
-        for row in 0..m.height {
-            for col in 0..m.width {
-                let alpha = bitmap[row * m.width + col];
+    for ch in text.chars() {
+        let glyph = font.charmap().map(ch);
+        let mask = render
+            .render(&mut scaler, glyph)
+            .expect("embedded font has outlines");
+        let (width, height) = (mask.placement.width, mask.placement.height);
+        let gx = pen_x.round() as i32 + mask.placement.left;
+        let gy = baseline_y - mask.placement.top;
+
+        for row in 0..height {
+            for col in 0..width {
+                let alpha = mask.data[(row * width + col) as usize];
                 if alpha == 0 {
                     continue;
                 }
@@ -112,7 +110,7 @@ fn draw_text(canvas: &mut RgbImage, font: &FdFont, x: u32, y: u32, text: &str) {
             }
         }
 
-        pen_x += m.advance_width;
+        pen_x += glyph_metrics.advance_width(glyph);
     }
 }
 
@@ -146,8 +144,7 @@ mod tests {
     #[test]
     fn test_make_thumbnail() {
         let data = create_test_png();
-        let font = get_font();
-        let thumb = make_thumbnail(&data, &font).unwrap();
+        let thumb = make_thumbnail(&data).unwrap();
         let fmt = detect_format(&thumb).unwrap();
         assert_eq!(fmt, ImageFormat::Jpeg);
     }
@@ -160,9 +157,22 @@ mod tests {
             .write_to(&mut buf, ImageFormat::Png)
             .unwrap();
 
-        let thumb = make_thumbnail(&buf.into_inner(), &get_font()).unwrap();
+        let thumb = make_thumbnail(&buf.into_inner()).unwrap();
         let pixel = image::load_from_memory(&thumb).unwrap().to_rgb8()[(50, 50)];
         assert!(pixel.0.iter().all(|&c| c > 250), "{pixel:?}");
+    }
+
+    #[test]
+    fn test_draw_text_is_hinted() {
+        let mut canvas = RgbImage::from_pixel(20, 20, Rgb([255; 3]));
+        draw_text(&mut canvas, 0, 0, "E");
+
+        let top_edge = canvas
+            .rows()
+            .filter_map(|row| row.map(|p| p.0[0]).min())
+            .find(|&darkest| darkest < 255)
+            .unwrap();
+        assert!(top_edge < 64, "{top_edge}");
     }
 
     #[test]
