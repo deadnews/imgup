@@ -43,7 +43,7 @@ pub fn make_thumbnail(data: &[u8]) -> Result<Vec<u8>> {
         format_name(format),
         human_size(data.len())
     );
-    draw_text(&mut canvas, w / 5, h, &caption);
+    draw_text(&mut canvas, h, &caption);
 
     let mut buf = Vec::new();
     DynamicImage::ImageRgba8(canvas)
@@ -71,19 +71,24 @@ fn format_name(fmt: ImageFormat) -> &'static str {
     clippy::cast_precision_loss,
     reason = "coordinates are a few hundred pixels at most"
 )]
-fn draw_text(canvas: &mut RgbaImage, x: u32, y: u32, text: &str) {
+fn draw_text(canvas: &mut RgbaImage, y: u32, text: &str) {
     let font = FontRef::from_index(FONT_DATA, 0).expect("embedded font is valid");
+    let charmap = font.charmap();
     let glyph_metrics = font.glyph_metrics(&[]).scale(FONT_SIZE);
     let ascent = font.metrics(&[]).scale(FONT_SIZE).ascent;
     let baseline_y = (y as f32 + ascent).round() as i64;
-    let mut pen_x = x as f32;
+    let text_width: f32 = text
+        .chars()
+        .map(|ch| glyph_metrics.advance_width(charmap.map(ch)))
+        .sum();
+    let mut pen_x = ((canvas.width() as f32 - text_width) / 2.0).max(0.0);
 
     let mut context = ScaleContext::new();
     let mut scaler = context.builder(font).size(FONT_SIZE).hint(true).build();
     let render = Render::new(&[Source::Outline]);
 
     for ch in text.chars() {
-        let glyph = font.charmap().map(ch);
+        let glyph = charmap.map(ch);
         let mask = render
             .render(&mut scaler, glyph)
             .expect("embedded font has outlines");
@@ -161,7 +166,7 @@ mod tests {
     #[test]
     fn test_draw_text_is_hinted() {
         let mut canvas = RgbaImage::from_pixel(20, 20, Rgba([255; 4]));
-        draw_text(&mut canvas, 0, 0, "E");
+        draw_text(&mut canvas, 0, "E");
 
         let top_edge = canvas
             .rows()
@@ -169,6 +174,17 @@ mod tests {
             .find(|&darkest| darkest < 255)
             .unwrap();
         assert!(top_edge < 64, "{top_edge}");
+    }
+
+    #[test]
+    fn test_draw_text_is_centered() {
+        let mut canvas = RgbaImage::from_pixel(225, CAPTION_HEIGHT, Rgba([255; 4]));
+        draw_text(&mut canvas, 0, "3024x4032 (JPEG) [3.1 MiB]");
+
+        let inked = |x: &u32| (0..CAPTION_HEIGHT).any(|y| canvas[(*x, y)].0[0] < 255);
+        let left = (0..225).find(inked).unwrap();
+        let right = 224 - (0..225).rfind(inked).unwrap();
+        assert!(left.abs_diff(right) <= 2, "{left} {right}");
     }
 
     #[test]
