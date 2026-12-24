@@ -1,5 +1,39 @@
 # Changelog
 
+## [4.2.1](https://github.com/deadnews/imgup/compare/v4.2.0...v4.2.1) - 2026-12-24
+
+### Bug fixes
+
+- _(image)_ center thumbnail captions - ([2d436fe](https://github.com/deadnews/imgup/commit/2d436fe3f735b1c7310fcea38b5bf385d4451b2f))
+- _(image)_ apply exif orientation to thumbnails - ([bb4a6f4](https://github.com/deadnews/imgup/commit/bb4a6f4ce4a6b80a7de41bf6a320f13fe9fb1cbb))
+- _(image)_ sharpen thumbnail captions with hinted `swash` - ([7ab075d](https://github.com/deadnews/imgup/commit/7ab075dc9031d692eb16f7947e774a893108bb4c))
+- treat empty env values as unset - ([d116b69](https://github.com/deadnews/imgup/commit/d116b6938b04b8f902a886e51efeb017c3a7f5f9))
+
+### Performance
+
+- upload the image and its thumbnail concurrently - ([c12f4d2](https://github.com/deadnews/imgup/commit/c12f4d276b0df3cc192fd1b5dce1193b1992b697))
+
+### Documentation
+
+- _(readme)_ add `cargo binstall` installation - ([cdc1263](https://github.com/deadnews/imgup/commit/cdc126330a136a801f2578b2a0644cafe11f894e))
+
+### Refactor
+
+- _(gofile)_ upload directly without the server lookup - ([3b5a18f](https://github.com/deadnews/imgup/commit/3b5a18fdbdfca8f6131b16b3f67d7f45da947bf9))
+- _(image)_ draw captions with `imageops::overlay` - ([5751409](https://github.com/deadnews/imgup/commit/575140996e424e6e4acca17d9d1453496eba4f98))
+- tidy names, visibility and comments - ([65d1de6](https://github.com/deadnews/imgup/commit/65d1de6576b4bb65dcd0f87a13d0581b1178a6c2))
+
+### Chores
+
+- _(git-cliff)_ simplify config - ([c2113f7](https://github.com/deadnews/imgup/commit/c2113f7cbe408b8588c4603f42e0b629d04d5ebc))
+- _(github)_ publish the crate with the committed lockfile - ([8e79e39](https://github.com/deadnews/imgup/commit/8e79e39881e107f2a918a56fb0cade732c1c864d))
+- _(github)_ support immutable releases - ([66ed494](https://github.com/deadnews/imgup/commit/66ed4945cfd0784f965017f679b76e1aa64fe0bf))
+- _(make)_ run `cargo deny` after updating deps instead of on prs - ([74dfa83](https://github.com/deadnews/imgup/commit/74dfa83eef6db080222bf1fa01555da1ff627781))
+
+### Dependencies
+
+- update deps - ([332cb9d](https://github.com/deadnews/imgup/commit/332cb9d62ea87e5a41feea6fc24d85081dc536a1))
+
 ## [4.2.0](https://github.com/deadnews/imgup/compare/v4.1.0...v4.2.0) - 2026-11-24
 
 ### Features
