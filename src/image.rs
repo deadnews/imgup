@@ -1,9 +1,7 @@
-use std::io::Cursor;
-
 use anyhow::{Context, Result};
 use image::codecs::jpeg::JpegEncoder;
-use image::imageops::FilterType;
-use image::{DynamicImage, ImageFormat, Rgb, RgbImage, Rgba, RgbaImage};
+use image::imageops::{self, FilterType};
+use image::{DynamicImage, ImageFormat, Rgba, RgbaImage};
 use swash::FontRef;
 use swash::scale::{Render, ScaleContext, Source};
 
@@ -30,8 +28,7 @@ pub fn make_thumbnail(data: &[u8]) -> Result<Vec<u8>> {
 
     let (w, h) = (resized.width(), resized.height());
     let mut canvas = RgbaImage::from_pixel(w, h + CAPTION_HEIGHT, Rgba([255; 4]));
-    image::imageops::overlay(&mut canvas, &resized.to_rgba8(), 0, 0);
-    let mut canvas = DynamicImage::ImageRgba8(canvas).into_rgb8();
+    imageops::overlay(&mut canvas, &resized.to_rgba8(), 0, 0);
 
     let caption = format!(
         "{orig_w}x{orig_h} ({}) [{}]",
@@ -40,13 +37,13 @@ pub fn make_thumbnail(data: &[u8]) -> Result<Vec<u8>> {
     );
     draw_text(&mut canvas, w / 5, h, &caption);
 
-    let mut buf = Cursor::new(Vec::with_capacity(32 * 1024));
-    let encoder = JpegEncoder::new_with_quality(&mut buf, JPEG_QUALITY);
-    DynamicImage::ImageRgb8(canvas)
-        .write_with_encoder(encoder)
+    let mut buf = Vec::new();
+    DynamicImage::ImageRgba8(canvas)
+        .into_rgb8()
+        .write_with_encoder(JpegEncoder::new_with_quality(&mut buf, JPEG_QUALITY))
         .context("encode thumbnail")?;
 
-    Ok(buf.into_inner())
+    Ok(buf)
 }
 
 fn format_name(fmt: ImageFormat) -> &'static str {
@@ -62,17 +59,15 @@ fn format_name(fmt: ImageFormat) -> &'static str {
 }
 
 #[expect(
-    clippy::cast_sign_loss,
     clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
     clippy::cast_precision_loss,
-    reason = "glyph coordinates and pixel blending operate within safe bounds after bounds check"
+    reason = "coordinates are a few hundred pixels at most"
 )]
-fn draw_text(canvas: &mut RgbImage, x: u32, y: u32, text: &str) {
+fn draw_text(canvas: &mut RgbaImage, x: u32, y: u32, text: &str) {
     let font = FontRef::from_index(FONT_DATA, 0).expect("embedded font is valid");
     let glyph_metrics = font.glyph_metrics(&[]).scale(FONT_SIZE);
     let ascent = font.metrics(&[]).scale(FONT_SIZE).ascent;
-    let baseline_y = (y as f32 + ascent).round() as i32;
+    let baseline_y = (y as f32 + ascent).round() as i64;
     let mut pen_x = x as f32;
 
     let mut context = ScaleContext::new();
@@ -84,48 +79,28 @@ fn draw_text(canvas: &mut RgbImage, x: u32, y: u32, text: &str) {
         let mask = render
             .render(&mut scaler, glyph)
             .expect("embedded font has outlines");
-        let (width, height) = (mask.placement.width, mask.placement.height);
-        let gx = pen_x.round() as i32 + mask.placement.left;
-        let gy = baseline_y - mask.placement.top;
+        let placement = mask.placement;
 
-        for row in 0..height {
-            for col in 0..width {
-                let alpha = mask.data[(row * width + col) as usize];
-                if alpha == 0 {
-                    continue;
-                }
-                let px = gx + col as i32;
-                let py = gy + row as i32;
-                if px >= 0
-                    && py >= 0
-                    && (px as u32) < canvas.width()
-                    && (py as u32) < canvas.height()
-                {
-                    let (ux, uy) = (px as u32, py as u32);
-                    let bg = canvas.get_pixel(ux, uy).0;
-                    let a = f32::from(alpha) / 255.0;
-                    let blend = |c: u8| (f32::from(c) * (1.0 - a)) as u8;
-                    canvas.put_pixel(ux, uy, Rgb(bg.map(blend)));
-                }
-            }
-        }
+        let ink = RgbaImage::from_fn(placement.width, placement.height, |col, row| {
+            Rgba([0, 0, 0, mask.data[(row * placement.width + col) as usize]])
+        });
+        let ink_x = pen_x.round() as i64 + i64::from(placement.left);
+        let ink_y = baseline_y - i64::from(placement.top);
+        imageops::overlay(canvas, &ink, ink_x, ink_y);
 
         pen_x += glyph_metrics.advance_width(glyph);
     }
 }
 
 #[cfg(test)]
-pub(crate) fn create_test_png() -> Vec<u8> {
-    let img = RgbImage::from_pixel(100, 100, Rgb([0, 0, 0]));
-    let mut buf = Cursor::new(Vec::new());
-    DynamicImage::ImageRgb8(img)
-        .write_to(&mut buf, ImageFormat::Png)
-        .expect("encoding test PNG should never fail");
-    buf.into_inner()
+pub fn create_test_png() -> Vec<u8> {
+    include_bytes!("../tests/fixtures/image.png").to_vec()
 }
 
 #[cfg(test)]
 mod tests {
+    use std::io::Cursor;
+
     use super::*;
 
     #[test]
@@ -153,9 +128,7 @@ mod tests {
     fn test_make_thumbnail_transparent_on_white() {
         let img = RgbaImage::from_pixel(100, 100, Rgba([0, 0, 0, 0]));
         let mut buf = Cursor::new(Vec::new());
-        DynamicImage::ImageRgba8(img)
-            .write_to(&mut buf, ImageFormat::Png)
-            .unwrap();
+        img.write_to(&mut buf, ImageFormat::Png).unwrap();
 
         let thumb = make_thumbnail(&buf.into_inner()).unwrap();
         let pixel = image::load_from_memory(&thumb).unwrap().to_rgb8()[(50, 50)];
@@ -164,7 +137,7 @@ mod tests {
 
     #[test]
     fn test_draw_text_is_hinted() {
-        let mut canvas = RgbImage::from_pixel(20, 20, Rgb([255; 3]));
+        let mut canvas = RgbaImage::from_pixel(20, 20, Rgba([255; 4]));
         draw_text(&mut canvas, 0, 0, "E");
 
         let top_edge = canvas
