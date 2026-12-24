@@ -8,12 +8,16 @@ pub fn get_config_path() -> Option<PathBuf> {
     dirs::config_dir().map(|d| d.join("imgup/.env"))
 }
 
-/// Get a required environment variable, with a helpful error message.
+/// Get a non-empty environment variable, with a helpful error message.
 pub fn get_env(name: &str) -> Result<String> {
-    std::env::var(name).with_context(|| {
-        let hint = get_config_path().map_or_default(|p| format!(" or in '{}'", p.display()));
-        format!("please set {name} in environment variables{hint}")
-    })
+    std::env::var(name)
+        .ok()
+        .filter(|v| !v.is_empty())
+        .with_context(|| {
+            let hint =
+                get_config_path().map_or_default(|p| format!(" or in '{}'", p.display()));
+            format!("please set {name} in environment variables{hint}")
+        })
 }
 
 /// Convert bytes to human-readable format (e.g., "1.2 MiB").

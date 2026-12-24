@@ -164,7 +164,7 @@ pub async fn upload(client: &Client, hosting: Hosting, data: Vec<u8>) -> Result<
             cloudinary::upload(client, data, &url, &api_key, &api_secret).await
         }
         Hosting::Imgur => {
-            let client_id = std::env::var("IMGUR_CLIENT_ID")
+            let client_id = get_env("IMGUR_CLIENT_ID")
                 .unwrap_or_else(|_| imgur::DEFAULT_CLIENT_ID.to_owned());
             imgur::upload(client, data, imgur::API_URL, &client_id).await
         }

@@ -53,6 +53,18 @@ fn test_missing_env_file_fails() {
 }
 
 #[test]
+fn test_empty_key_treated_as_unset() {
+    let output = imgup()
+        .args(["--hosting", "vgy", "tests/fixtures/image.png"])
+        .env("VGY_KEY", "")
+        .output()
+        .expect("failed to run");
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("please set VGY_KEY"), "{stderr}");
+}
+
+#[test]
 fn test_invalid_hosting_rejected() {
     let output = imgup()
         .args(["--hosting", "invalid", "dummy.png"])
