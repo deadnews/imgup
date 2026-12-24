@@ -79,11 +79,8 @@ jobs:
       - name: Set version in Cargo.toml
         run: sed "s|^version.*=.*$|version = '${GITHUB_REF_NAME#v}'|" -i Cargo.toml
 
-      - name: Sync Cargo.lock version
-        run: cargo generate-lockfile
-
       - name: Publishing on crates.io
-        run: cargo publish --locked --allow-dirty
+        run: cargo publish --allow-dirty
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
 
